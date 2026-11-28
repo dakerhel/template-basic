@@ -54,9 +54,9 @@ class AppBottomSheet extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final mediaQuery = MediaQuery.of(context);
 
-    final backgroundColor = isDark
-        ? colorScheme.surface.withValues(alpha: 0.86)
-        : Colors.white.withValues(alpha: 0.88);
+    final backgroundColor = colorScheme.surfaceContainerHighest.withValues(
+      alpha: isDark ? 0.86 : 0.92,
+    );
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -65,35 +65,39 @@ class AppBottomSheet extends StatelessWidget {
         12,
         mediaQuery.viewInsets.bottom + mediaQuery.padding.bottom + 12,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(28),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            decoration: BoxDecoration(
-              color: backgroundColor,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.18)
-                    : Colors.black.withValues(alpha: 0.08),
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
-                  blurRadius: 32,
-                  offset: const Offset(0, -4),
-                ),
-                BoxShadow(
-                  color: colorScheme.primary.withValues(
-                    alpha: isDark ? 0.10 : 0.04,
-                  ),
-                  blurRadius: 20,
-                  offset: const Offset(0, -2),
-                ),
-              ],
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
+              blurRadius: 32,
+              offset: const Offset(0, -4),
             ),
+            BoxShadow(
+              color: colorScheme.primary.withValues(
+                alpha: isDark ? 0.10 : 0.04,
+              ),
+              blurRadius: 20,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(28),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+            child: Container(
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.18)
+                      : colorScheme.outlineVariant,
+                  width: 1.2,
+                ),
+              ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,6 +181,7 @@ class AppBottomSheet extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }

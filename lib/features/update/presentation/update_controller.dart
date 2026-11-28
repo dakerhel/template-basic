@@ -57,9 +57,11 @@ final class UpdateController extends Notifier<UpdateState> {
     String Function(String version)? notifTitleBuilder,
     String? notifBody,
   }) async {
+    if (state is UpdateChecking || state is UpdateDownloading) return;
     if (!silent) state = const UpdateChecking();
     try {
       final update = await ref.read(updateRepositoryProvider).checkForUpdate();
+      if (!ref.mounted) return;
       if (update != null) {
         state = UpdateAvailable(update);
         if (silent && notifTitleBuilder != null) {
@@ -75,6 +77,7 @@ final class UpdateController extends Notifier<UpdateState> {
         state = const UpdateUpToDate();
       }
     } catch (e) {
+      if (!ref.mounted) return;
       state = silent ? const UpdateIdle() : UpdateError(e, isCheck: true);
     }
   }
@@ -88,14 +91,21 @@ final class UpdateController extends Notifier<UpdateState> {
       final path = await repo.downloadUpdate(
         current.update,
         onProgress: (received, total) {
+          if (!ref.mounted) return;
           if (total != null && total > 0) {
-            state = UpdateDownloading(current.update, received / total);
+            state = UpdateDownloading(
+              current.update,
+              (received / total).clamp(0.0, 1.0),
+            );
           }
         },
       );
+      if (!ref.mounted) return;
       await repo.installUpdate(current.update, path);
+      if (!ref.mounted) return;
       state = const UpdateIdle();
     } catch (e) {
+      if (!ref.mounted) return;
       state = UpdateError(e, isCheck: false);
     }
   }
@@ -106,6 +116,7 @@ final class UpdateController extends Notifier<UpdateState> {
   }) async {
     final repo = ref.read(updateRepositoryProvider);
     await repo.cleanupOldDownloads();
+    if (!ref.mounted) return;
 
     // Настройки читаем из провайдера (единственный источник истины)
     final settings = ref.read(updateSettingsProvider);
@@ -113,6 +124,7 @@ final class UpdateController extends Notifier<UpdateState> {
 
     // _lastCheckKey — это состояние (не настройка), хранится в prefs напрямую
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     const minuteMs = 60000;
     final last = prefs.getInt(_lastCheckKey) ?? 0;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -123,8 +135,10 @@ final class UpdateController extends Notifier<UpdateState> {
       notifTitleBuilder: notifTitleBuilder,
       notifBody: notifBody,
     );
+    if (!ref.mounted) return;
     if (state is! UpdateAvailable && state is! UpdateUpToDate) return;
     await prefs.setInt(_lastCheckKey, now);
+    if (!ref.mounted) return;
 
     if (state is UpdateAvailable && settings.backgroundInstall) {
       await downloadAndInstall();

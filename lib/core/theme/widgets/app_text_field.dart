@@ -79,10 +79,17 @@ class _AppTextFieldState extends State<AppTextField> {
   void didUpdateWidget(covariant AppTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
-      oldWidget.controller?.removeListener(_handleControllerChange);
+      _effectiveController.removeListener(_handleControllerChange);
+      if (oldWidget.controller == null) {
+        _effectiveController.dispose();
+      }
       _effectiveController =
           widget.controller ?? TextEditingController(text: widget.initialValue);
+      _hasText = _effectiveController.text.isNotEmpty;
       _effectiveController.addListener(_handleControllerChange);
+    }
+    if (widget.isPassword != oldWidget.isPassword) {
+      _obscureText = widget.isPassword;
     }
   }
 

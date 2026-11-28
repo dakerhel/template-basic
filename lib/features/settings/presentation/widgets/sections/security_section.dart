@@ -53,6 +53,7 @@ class SecuritySection extends ConsumerWidget {
                     context,
                     mode: PinSheetMode.verify,
                   );
+                  if (!context.mounted) return;
                   if (verified == true) {
                     await ref
                         .read(securityControllerProvider.notifier)
@@ -149,6 +150,7 @@ class SecuritySection extends ConsumerWidget {
                   context,
                   mode: PinSheetMode.verify,
                 );
+                if (!context.mounted) return;
                 if (verified == true) {
                   await ref
                       .read(securityControllerProvider.notifier)
@@ -213,13 +215,6 @@ class _AutoLockCard extends StatelessWidget {
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w600,
                 color: colorScheme.onSurface,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              l10n.securityAutoLock,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 12),

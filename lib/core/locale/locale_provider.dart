@@ -19,15 +19,18 @@ final localeProvider = NotifierProvider<LocaleController, Locale?>(
 
 final class LocaleController extends Notifier<Locale?> {
   static const _prefsKey = 'app_locale';
+  bool _hasUserOverride = false;
 
   @override
   Locale? build() {
+    _hasUserOverride = false;
     _restore();
     return null;
   }
 
   Future<void> _restore() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted || _hasUserOverride) return;
     final code = prefs.getString(_prefsKey);
     if (code != null && code != state?.languageCode) {
       state = Locale(code);
@@ -35,8 +38,10 @@ final class LocaleController extends Notifier<Locale?> {
   }
 
   Future<void> setLocale(Locale? locale) async {
+    _hasUserOverride = true;
     state = locale;
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     if (locale == null) {
       await prefs.remove(_prefsKey);
     } else {

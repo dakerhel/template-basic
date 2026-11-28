@@ -41,6 +41,7 @@ final class _HomeScreenState extends ConsumerState<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final l10n = AppLocalizations.of(context)!;
       ref
           .read(updateControllerProvider.notifier)
@@ -125,7 +126,7 @@ final class _HomeScreenState extends ConsumerState<HomeScreen> {
     final font = ref.watch(fontProvider);
     final locale = ref.watch(localeProvider);
     final appInfo = ref.watch(appInfoProvider).value;
-    final versionLabel = appInfo != null ? 'v${appInfo.version}' : 'v1.0.57';
+    final versionLabel = appInfo != null ? 'v${appInfo.version}' : '...';
 
     ref.listen<UpdateState>(updateControllerProvider, (previous, next) {
       if (next is UpdateAvailable) {
@@ -269,7 +270,7 @@ final class _HomeScreenState extends ConsumerState<HomeScreen> {
                       _TokenChip(
                         icon: Icons.palette_outlined,
                         label: palette.localizedName(locale),
-                        colorPreview: palette.accentColor,
+                        colorPreview: palette.getSafeAccentColor(theme.brightness),
                       ),
                       _TokenChip(
                         icon: themeMode.icon,
@@ -344,8 +345,14 @@ final class _HomeScreenState extends ConsumerState<HomeScreen> {
                         subtitle: l10n.homeSecurityTestSubtitle,
                         color: colorScheme.secondary,
                         onTap: () {
-                          AppHaptics.light();
-                          ref.read(securityControllerProvider.notifier).lockManually();
+                          final security = ref.read(securityControllerProvider);
+                          if (security.settings.isPinEnabled) {
+                            ref
+                                .read(securityControllerProvider.notifier)
+                                .lockManually();
+                          } else {
+                            context.go('/settings');
+                          }
                         },
                       ),
                     ),
@@ -408,7 +415,6 @@ final class _HomeScreenState extends ConsumerState<HomeScreen> {
                         variant: AppButtonVariant.filled,
                         leadingIcon: const Icon(Icons.add_rounded),
                         onPressed: () {
-                          AppHaptics.light();
                           ref.read(counterProvider.notifier).increment();
                         },
                       ),
@@ -417,7 +423,6 @@ final class _HomeScreenState extends ConsumerState<HomeScreen> {
                         variant: AppButtonVariant.ghost,
                         leadingIcon: const Icon(Icons.refresh_rounded),
                         onPressed: () {
-                          AppHaptics.selection();
                           ref.read(counterProvider.notifier).reset();
                         },
                       ),
@@ -523,10 +528,7 @@ class _QuickActionCard extends StatelessWidget {
     return AppGlassCard(
       borderRadius: 14,
       padding: const EdgeInsets.all(12),
-      onTap: () {
-        AppHaptics.light();
-        onTap();
-      },
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

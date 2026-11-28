@@ -49,8 +49,8 @@ final securityControllerProvider =
 
 class SecurityController extends Notifier<SecurityState>
     with WidgetsBindingObserver {
-  late final SecurityRepository _repository;
-  DateTime? _pausedAt;
+  late SecurityRepository _repository;
+  Stopwatch? _pauseStopwatch;
   Timer? _countdownTimer;
 
   @override
@@ -59,6 +59,7 @@ class SecurityController extends Notifier<SecurityState>
     WidgetsBinding.instance.addObserver(this);
     ref.onDispose(() {
       _countdownTimer?.cancel();
+      _pauseStopwatch?.stop();
       WidgetsBinding.instance.removeObserver(this);
     });
 
@@ -70,6 +71,7 @@ class SecurityController extends Notifier<SecurityState>
     final settings = await _repository.loadSettings();
     final canBio = await _repository.canCheckBiometrics();
     final lockout = await _repository.getLockoutInfo();
+    if (!ref.mounted) return;
 
     state = state.copyWith(
       settings: settings,
@@ -90,7 +92,7 @@ class SecurityController extends Notifier<SecurityState>
 
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
-      _pausedAt ??= DateTime.now();
+      _pauseStopwatch ??= Stopwatch()..start();
 
       // Активируем Privacy Shield для диспетчера задач
       if (this.state.settings.isHideContentEnabled &&
@@ -99,7 +101,7 @@ class SecurityController extends Notifier<SecurityState>
       }
     } else if (state == AppLifecycleState.inactive) {
       // При inactive (шторка уведомлений, системный диалог) включаем Privacy Shield если нужно,
-      // но не фиксируем _pausedAt, чтобы транзитные диалоги/шторки не вызывали ложную автоблокировку
+      // но не фиксируем _pauseStopwatch, чтобы транзитные диалоги/шторки не вызывали ложную автоблокировку
       if (this.state.settings.isHideContentEnabled &&
           !this.state.isPrivacyShieldActive) {
         this.state = this.state.copyWith(isPrivacyShieldActive: true);
@@ -111,20 +113,22 @@ class SecurityController extends Notifier<SecurityState>
       // Синхронизируем таймер блокировки
       _refreshLockout();
 
-      if (_pausedAt != null) {
-        final elapsed = DateTime.now().difference(_pausedAt!).inSeconds;
+      if (_pauseStopwatch != null) {
+        _pauseStopwatch!.stop();
+        final elapsed = _pauseStopwatch!.elapsed.inSeconds;
         final timeout = this.state.settings.autoLockDuration.seconds;
 
         if (elapsed >= timeout) {
           this.state = this.state.copyWith(isLocked: true);
         }
-        _pausedAt = null;
+        _pauseStopwatch = null;
       }
     }
   }
 
   Future<void> _refreshLockout() async {
     final lockout = await _repository.getLockoutInfo();
+    if (!ref.mounted) return;
     state = state.copyWith(lockout: lockout);
     if (lockout.isLockedOut) {
       _startLockoutCountdown();
@@ -136,7 +140,15 @@ class SecurityController extends Notifier<SecurityState>
   void _startLockoutCountdown() {
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
+      if (!ref.mounted) {
+        _countdownTimer?.cancel();
+        return;
+      }
       final lockout = await _repository.getLockoutInfo();
+      if (!ref.mounted) {
+        _countdownTimer?.cancel();
+        return;
+      }
       state = state.copyWith(lockout: lockout);
 
       if (!lockout.isLockedOut) {
@@ -147,6 +159,7 @@ class SecurityController extends Notifier<SecurityState>
 
   Future<bool> verifyCurrentPin(String pin) async {
     final lockout = await _repository.getLockoutInfo();
+    if (!ref.mounted) return false;
     if (lockout.isLockedOut) {
       if (state.lockout.remainingSeconds != lockout.remainingSeconds) {
         state = state.copyWith(lockout: lockout);
@@ -155,15 +168,18 @@ class SecurityController extends Notifier<SecurityState>
     }
 
     final isValid = await _repository.verifyPin(pin);
+    if (!ref.mounted) return isValid;
     if (isValid) {
       _countdownTimer?.cancel();
       await _repository.resetLockout();
+      if (!ref.mounted) return true;
       state = state.copyWith(
         lockout: const LockoutInfo(),
       );
       return true;
     } else {
       final updatedLockout = await _repository.recordFailedAttempt();
+      if (!ref.mounted) return false;
       state = state.copyWith(lockout: updatedLockout);
 
       if (updatedLockout.isLockedOut) {
@@ -175,6 +191,7 @@ class SecurityController extends Notifier<SecurityState>
 
   Future<bool> verifyAndUnlock(String pin) async {
     final lockout = await _repository.getLockoutInfo();
+    if (!ref.mounted) return false;
     if (lockout.isLockedOut) {
       if (state.lockout.remainingSeconds != lockout.remainingSeconds) {
         state = state.copyWith(lockout: lockout);
@@ -183,18 +200,21 @@ class SecurityController extends Notifier<SecurityState>
     }
 
     final isValid = await _repository.verifyPin(pin);
+    if (!ref.mounted) return isValid;
     if (isValid) {
       _countdownTimer?.cancel();
       await _repository.resetLockout();
+      if (!ref.mounted) return true;
       state = state.copyWith(
         isLocked: false,
         isPrivacyShieldActive: false,
         lockout: const LockoutInfo(),
       );
-      _pausedAt = null;
+      _pauseStopwatch = null;
       return true;
     } else {
       final updatedLockout = await _repository.recordFailedAttempt();
+      if (!ref.mounted) return false;
       state = state.copyWith(lockout: updatedLockout);
 
       if (updatedLockout.isLockedOut) {
@@ -213,15 +233,17 @@ class SecurityController extends Notifier<SecurityState>
     final success = await _repository.authenticateWithBiometrics(
       reason: reason,
     );
+    if (!ref.mounted) return success;
     if (success) {
       _countdownTimer?.cancel();
       await _repository.resetLockout();
+      if (!ref.mounted) return true;
       state = state.copyWith(
         isLocked: false,
         isPrivacyShieldActive: false,
         lockout: const LockoutInfo(),
       );
-      _pausedAt = null;
+      _pauseStopwatch = null;
       return true;
     }
     return false;
@@ -232,6 +254,7 @@ class SecurityController extends Notifier<SecurityState>
     _countdownTimer?.cancel();
     // setPin уже вызывает saveSettings внутри репозитория — повторный вызов не нужен
     final settings = await _repository.loadSettings();
+    if (!ref.mounted) return;
     state = state.copyWith(
       settings: settings,
       isLocked: false,
@@ -243,6 +266,7 @@ class SecurityController extends Notifier<SecurityState>
   Future<void> removePin() async {
     await _repository.removePin();
     _countdownTimer?.cancel();
+    if (!ref.mounted) return;
     final updated = state.settings.copyWith(
       isPinEnabled: false,
       isBiometricsEnabled: false,
@@ -258,18 +282,21 @@ class SecurityController extends Notifier<SecurityState>
   Future<void> setBiometricsEnabled(bool enabled) async {
     final updated = state.settings.copyWith(isBiometricsEnabled: enabled);
     await _repository.saveSettings(updated);
+    if (!ref.mounted) return;
     state = state.copyWith(settings: updated);
   }
 
   Future<void> setAutoLockDuration(AutoLockDuration duration) async {
     final updated = state.settings.copyWith(autoLockDuration: duration);
     await _repository.saveSettings(updated);
+    if (!ref.mounted) return;
     state = state.copyWith(settings: updated);
   }
 
   Future<void> setHideContentEnabled(bool enabled) async {
     final updated = state.settings.copyWith(isHideContentEnabled: enabled);
     await _repository.saveSettings(updated);
+    if (!ref.mounted) return;
     state = state.copyWith(settings: updated);
   }
 

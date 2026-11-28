@@ -191,7 +191,12 @@ class SecurityRepositoryImpl implements SecurityRepository {
     await prefs.setInt(_prefFailedAttempts, currentAttempts);
 
     final nowUtcMs = DateTime.now().toUtc().millisecondsSinceEpoch;
-    await prefs.setInt(_prefLastObservedUtcMs, nowUtcMs);
+    final lastObserved = prefs.getInt(_prefLastObservedUtcMs) ?? 0;
+    // Никогда не откатываем монотонный потолок времени назад при переводе системных часов
+    final effectiveNowMs = (nowUtcMs < lastObserved) ? lastObserved : nowUtcMs;
+    if (nowUtcMs > lastObserved) {
+      await prefs.setInt(_prefLastObservedUtcMs, nowUtcMs);
+    }
 
     int remainingSeconds = 0;
     int? lockoutUntilUtcMs;
@@ -201,7 +206,7 @@ class SecurityRepositoryImpl implements SecurityRepository {
       final lockoutDurationSec = LockoutInfo.calculateLockoutSeconds(
         currentAttempts,
       );
-      lockoutUntilUtcMs = nowUtcMs + (lockoutDurationSec * 1000);
+      lockoutUntilUtcMs = effectiveNowMs + (lockoutDurationSec * 1000);
       remainingSeconds = lockoutDurationSec;
       await prefs.setInt(_prefLockoutUntilUtcMs, lockoutUntilUtcMs);
     }

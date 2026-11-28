@@ -30,9 +30,11 @@ class PermissionOnboardingSheet extends ConsumerWidget {
     final colorScheme = theme.colorScheme;
     final state = ref.watch(permissionOnboardingProvider);
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: AppGlassCard(
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        child: AppGlassCard(
         borderRadius: 28,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
         child: Column(
@@ -63,8 +65,8 @@ class PermissionOnboardingSheet extends ConsumerWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      colorScheme.primaryContainer,
-                      colorScheme.primary.withValues(alpha: 0.8),
+                      colorScheme.primary,
+                      colorScheme.primary.withValues(alpha: 0.78),
                     ],
                   ),
                   boxShadow: [
@@ -79,7 +81,7 @@ class PermissionOnboardingSheet extends ConsumerWidget {
                   child: Icon(
                     Icons.notifications_active_rounded,
                     size: 34,
-                    color: colorScheme.onPrimaryContainer,
+                    color: colorScheme.onPrimary,
                   ),
                 ),
               ),
@@ -135,7 +137,6 @@ class PermissionOnboardingSheet extends ConsumerWidget {
                           .requestPermission();
 
                       if (context.mounted) {
-                        Navigator.of(context).pop(granted);
                         if (granted) {
                           AppToast.success(
                             context,
@@ -149,6 +150,7 @@ class PermissionOnboardingSheet extends ConsumerWidget {
                             title: l10n.notificationsGroup,
                           );
                         }
+                        Navigator.of(context).pop(granted);
                       }
                     },
               style: FilledButton.styleFrom(
@@ -158,10 +160,13 @@ class PermissionOnboardingSheet extends ConsumerWidget {
                 ),
               ),
               child: state.isLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: colorScheme.onPrimary,
+                      ),
                     )
                   : Text(
                       l10n.permissionOnboardingAction,
@@ -195,6 +200,7 @@ class PermissionOnboardingSheet extends ConsumerWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

@@ -232,12 +232,7 @@ class UnifiedThemeSheet extends ConsumerWidget {
                                           fontWeight: isSelected
                                               ? FontWeight.bold
                                               : FontWeight.w500,
-                                          color: isSelected
-                                              ? (colorScheme.brightness ==
-                                                      Brightness.dark
-                                                  ? Colors.white
-                                                  : const Color(0xFF0F172A))
-                                              : colorScheme.onSurface,
+                                          color: colorScheme.onSurface,
                                         ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -439,16 +434,16 @@ class _PaletteSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final isDark = brightness == Brightness.dark;
 
     final (baseColor, accentColor) = palette.getSwatchColors(
       brightness,
       isOled: isOled,
     );
+    final safeAccent = palette.getSafeAccentColor(brightness);
 
     final borderColor = isSelected
-        ? accentColor
+        ? safeAccent
         : (isDark
             ? Colors.white.withValues(alpha: 0.28)
             : Colors.black.withValues(alpha: 0.12));
@@ -466,7 +461,7 @@ class _PaletteSwatch extends StatelessWidget {
           ),
           if (isSelected)
             BoxShadow(
-              color: accentColor.withValues(alpha: isDark ? 0.35 : 0.20),
+              color: safeAccent.withValues(alpha: isDark ? 0.35 : 0.20),
               blurRadius: 8,
               offset: const Offset(0, 1),
             ),

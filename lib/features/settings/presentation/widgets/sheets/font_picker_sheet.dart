@@ -190,6 +190,9 @@ class FontPickerSheet extends ConsumerWidget {
                               child: Text(
                                 'A',
                                 style: TextStyle(
+                                  fontFamily: AppFontSettings(
+                                    family: family,
+                                  ).themeFontFamily,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                   color: isSelected

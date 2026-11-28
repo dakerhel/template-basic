@@ -74,14 +74,15 @@ class LanguagePickerSheet extends ConsumerWidget {
               // Системный язык
               AppGlassCard(
                 borderRadius: 10,
+                isHighlighted: current == null,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 10,
                 ),
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  Navigator.of(context).pop();
                   ref.read(localeProvider.notifier).resetToSystem();
+                  Navigator.of(context).pop();
                 },
                 child: Row(
                   children: [
@@ -131,10 +132,10 @@ class LanguagePickerSheet extends ConsumerWidget {
                       ),
                       onTap: () {
                         HapticFeedback.selectionClick();
-                        Navigator.of(context).pop();
                         ref
                             .read(localeProvider.notifier)
                             .setLanguage(language);
+                        Navigator.of(context).pop();
                       },
                       child: Row(
                         children: [

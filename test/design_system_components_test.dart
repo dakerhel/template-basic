@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/theme/widgets/app_avatar.dart';
 import 'package:my_app/core/theme/widgets/app_progress_bar.dart';
 import 'package:my_app/core/theme/widgets/app_segmented_control.dart';
+import 'package:my_app/core/theme/widgets/app_staggered_item.dart';
 
 void main() {
   group('Design System Components', () {
@@ -81,6 +82,27 @@ void main() {
       await tester.pump();
 
       expect(tapped, isTrue);
+    });
+
+    testWidgets('AppStaggeredItem disposes before delay without pending timers', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: AppStaggeredItem(
+              index: 5,
+              baseDelay: Duration(milliseconds: 500),
+              child: Text('Delayed'),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Delayed'), findsOneWidget);
+
+      await tester.pumpWidget(const MaterialApp(home: Scaffold(body: SizedBox())));
+      await tester.pump();
     });
   });
 }

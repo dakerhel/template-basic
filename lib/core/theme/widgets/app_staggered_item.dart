@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 /// Виджет для плавного каскадного появления элементов списка (Staggered Entrance Animation).
@@ -29,6 +31,7 @@ class _AppStaggeredItemState extends State<AppStaggeredItem>
   late final AnimationController _controller;
   late final Animation<double> _fadeAnimation;
   late final Animation<Offset> _slideAnimation;
+  Timer? _delayTimer;
 
   @override
   void initState() {
@@ -52,15 +55,21 @@ class _AppStaggeredItemState extends State<AppStaggeredItem>
     ));
 
     final delay = widget.baseDelay * widget.index;
-    Future.delayed(delay, () {
-      if (mounted) {
-        _controller.forward();
-      }
-    });
+    if (delay == Duration.zero) {
+      _controller.forward();
+    } else {
+      _delayTimer = Timer(delay, () {
+        if (mounted) {
+          _controller.forward();
+        }
+      });
+    }
   }
 
   @override
   void dispose() {
+    _delayTimer?.cancel();
+    _delayTimer = null;
     _controller.dispose();
     super.dispose();
   }

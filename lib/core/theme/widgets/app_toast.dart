@@ -49,14 +49,19 @@ class AppToast {
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
 
-    final entry = OverlayEntry(
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
       builder: (context) => _ToastWidget(
         message: message,
         title: title,
         type: type,
         duration: duration,
         onTap: onTap,
-        onDismissed: () => hide(),
+        onDismissed: () {
+          if (_currentEntry == entry) {
+            hide();
+          }
+        },
       ),
     );
 
@@ -64,7 +69,9 @@ class AppToast {
     overlay.insert(entry);
 
     _dismissTimer = Timer(duration + const Duration(milliseconds: 400), () {
-      hide();
+      if (_currentEntry == entry) {
+        hide();
+      }
     });
   }
 
@@ -85,7 +92,9 @@ class AppToast {
   static void hide() {
     _dismissTimer?.cancel();
     _dismissTimer = null;
-    _currentEntry?.remove();
+    if (_currentEntry?.mounted ?? false) {
+      _currentEntry!.remove();
+    }
     _currentEntry = null;
   }
 }
@@ -190,7 +199,7 @@ class _ToastWidgetState extends State<_ToastWidget>
     // Определение акцентных цветов и иконки по типу
     final (Color accentColor, IconData iconData) = switch (widget.type) {
       AppToastType.success => (
-          const Color(0xFF10B981),
+          isDark ? const Color(0xFF34D399) : const Color(0xFF047857),
           Icons.check_circle_rounded
         ),
       AppToastType.error => (
@@ -198,7 +207,7 @@ class _ToastWidgetState extends State<_ToastWidget>
           Icons.error_outline_rounded
         ),
       AppToastType.warning => (
-          const Color(0xFFF59E0B),
+          isDark ? const Color(0xFFFBBF24) : const Color(0xFFB45309),
           Icons.warning_amber_rounded
         ),
       AppToastType.info => (
@@ -207,9 +216,9 @@ class _ToastWidgetState extends State<_ToastWidget>
         ),
     };
 
-    final glassColor = isDark
-        ? const Color(0xFF141720).withValues(alpha: 0.78)
-        : Colors.white.withValues(alpha: 0.84);
+    final glassColor = colorScheme.surfaceContainerHighest.withValues(
+      alpha: isDark ? 0.88 : 0.92,
+    );
 
     return Positioned(
       top: mediaQuery.padding.top + 10,
@@ -266,7 +275,7 @@ class _ToastWidgetState extends State<_ToastWidget>
                                 border: Border.all(
                                   color: isDark
                                       ? Colors.white.withValues(alpha: 0.22)
-                                      : Colors.black.withValues(alpha: 0.08),
+                                      : colorScheme.outlineVariant,
                                   width: 1.2,
                                 ),
                               ),
@@ -339,9 +348,7 @@ class _ToastWidgetState extends State<_ToastWidget>
                                                   style: theme.textTheme.labelMedium
                                                       ?.copyWith(
                                                     fontWeight: FontWeight.bold,
-                                                    color: isDark
-                                                        ? Colors.white
-                                                        : const Color(0xFF0F172A),
+                                                    color: colorScheme.onSurface,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 2),
@@ -350,11 +357,7 @@ class _ToastWidgetState extends State<_ToastWidget>
                                                 widget.message,
                                                 style: theme.textTheme.bodySmall
                                                     ?.copyWith(
-                                                  color: isDark
-                                                      ? Colors.white.withValues(
-                                                          alpha: 0.92,
-                                                        )
-                                                      : const Color(0xFF334155),
+                                                  color: colorScheme.onSurfaceVariant,
                                                   fontWeight: FontWeight.w500,
                                                 ),
                                               ),

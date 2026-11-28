@@ -8,6 +8,7 @@ import 'package:my_app/features/security/data/security_repository_impl.dart';
 import 'package:my_app/features/security/domain/models/security_settings.dart';
 import 'package:my_app/features/security/domain/repositories/security_repository.dart';
 import 'package:my_app/features/security/presentation/controllers/security_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -252,6 +253,27 @@ void main() {
       expect(isTrivialPin('4829'), isFalse);
       expect(isTrivialPin('7193'), isFalse);
       expect(isTrivialPin('1357'), isFalse);
+    });
+  });
+
+  group('SecurityRepositoryImpl anti-clock-tampering', () {
+    test('recordFailedAttempt preserves future lastObservedUtcMs ceiling', () async {
+      final futureMs =
+          DateTime.now().toUtc().millisecondsSinceEpoch + 3600 * 1000;
+      SharedPreferences.setMockInitialValues({
+        'security_failed_attempts': 2,
+        'security_last_observed_utc_ms': futureMs,
+      });
+
+      final repo = SecurityRepositoryImpl();
+      final info = await repo.recordFailedAttempt();
+
+      expect(info.failedAttempts, 3);
+      expect(info.remainingSeconds, 30);
+      expect(info.lockoutUntilUtcMs, futureMs + 30 * 1000);
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getInt('security_last_observed_utc_ms'), futureMs);
     });
   });
 }

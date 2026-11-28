@@ -66,4 +66,50 @@ void main() {
 
     expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
   });
+
+  testWidgets('AppTextField swaps controller between null and external safely', (
+    tester,
+  ) async {
+    final externalA = TextEditingController(text: 'first');
+    final externalB = TextEditingController(text: 'second');
+    addTearDown(externalA.dispose);
+    addTearDown(externalB.dispose);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppTextField(initialValue: 'internal'),
+        ),
+      ),
+    );
+    expect(find.text('internal'), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppTextField(controller: externalA, clearable: true),
+        ),
+      ),
+    );
+    expect(find.text('first'), findsOneWidget);
+    expect(find.byIcon(Icons.cancel_rounded), findsOneWidget);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AppTextField(controller: externalB, clearable: true),
+        ),
+      ),
+    );
+    expect(find.text('second'), findsOneWidget);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: AppTextField(initialValue: 'back-internal'),
+        ),
+      ),
+    );
+    expect(find.text('back-internal'), findsOneWidget);
+  });
 }

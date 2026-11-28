@@ -53,8 +53,11 @@ class AppSegmentedControl<T> extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-        final contentWidth = totalWidth - padding.horizontal;
+        final totalWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final contentWidth =
+            (totalWidth - padding.horizontal).clamp(0.0, double.infinity);
         final segmentWidth = contentWidth / items.length;
         final contentHeight = height - padding.vertical;
 
@@ -69,11 +72,11 @@ class AppSegmentedControl<T> extends StatelessWidget {
             padding: padding,
             child: Stack(
               children: [
-                // Скользящий активный индикатор (Sliding Pill)
-                AnimatedPositioned(
+                // Скользящий активный индикатор (Sliding Pill) с поддержкой RTL
+                AnimatedPositionedDirectional(
                   duration: const Duration(milliseconds: 240),
                   curve: Curves.easeOutCubic,
-                  left: validIndex * segmentWidth,
+                  start: validIndex * segmentWidth,
                   top: 0,
                   width: segmentWidth,
                   height: contentHeight,
@@ -112,7 +115,9 @@ class AppSegmentedControl<T> extends StatelessWidget {
                           alignment: Alignment.center,
                           child: AnimatedDefaultTextStyle(
                             duration: const Duration(milliseconds: 200),
-                            style: theme.textTheme.labelMedium!.copyWith(
+                            style: (theme.textTheme.labelMedium ??
+                                    const TextStyle())
+                                .copyWith(
                               fontWeight:
                                   isSelected ? FontWeight.bold : FontWeight.w500,
                               color: isSelected

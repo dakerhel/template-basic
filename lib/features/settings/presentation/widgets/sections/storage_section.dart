@@ -7,12 +7,19 @@ import 'package:my_app/features/settings/presentation/widgets/common/settings_gr
 import 'package:my_app/features/update/data/storage_usage.dart';
 import 'package:my_app/l10n/generated/app_localizations.dart';
 
+final storageUsageProvider = FutureProvider<StorageUsage>((ref) {
+  ref.watch(storageRefreshProvider);
+  return computeUpdateArtifactsUsage();
+});
+
 class StorageSection extends ConsumerWidget {
   const StorageSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final usageAsync = ref.watch(storageUsageProvider);
+    final usage = usageAsync.value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -21,14 +28,7 @@ class StorageSection extends ConsumerWidget {
         ListTile(
           leading: const Icon(Icons.storage_outlined),
           title: Text(l10n.storageGroup),
-          subtitle: FutureBuilder<StorageUsage>(
-            key: ValueKey(ref.watch(storageRefreshProvider)),
-            future: computeUpdateArtifactsUsage(),
-            builder: (context, snapshot) {
-              final usage = snapshot.data;
-              return Text(l10n.storageUsed(usage?.displayMb ?? '0.0'));
-            },
-          ),
+          subtitle: Text(l10n.storageUsed(usage?.displayMb ?? '0.0')),
           trailing: IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: l10n.clearCacheAction,

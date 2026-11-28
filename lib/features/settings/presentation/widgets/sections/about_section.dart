@@ -93,7 +93,7 @@ class AboutSection extends ConsumerWidget {
                               _VersionBadge(
                                 label: appInfo != null
                                     ? 'v${appInfo.version} (${appInfo.buildNumber})'
-                                    : 'v1.0.57',
+                                    : '...',
                                 icon: Icons.verified_outlined,
                                 isPrimary: true,
                               ),
@@ -189,8 +189,13 @@ class AboutSection extends ConsumerWidget {
   }
 
   Future<void> _openUrl(BuildContext context, String url) async {
-    final uri = Uri.parse(url);
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    bool opened;
+    try {
+      final uri = Uri.parse(url);
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
     if (!opened && context.mounted) {
       AppToast.error(
         context,

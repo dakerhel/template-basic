@@ -30,7 +30,9 @@ class NotificationRouter {
   }
 
   Future<bool> dispatch(NotificationPayload payload) async {
-    _payloadStreamController.add(payload);
+    if (!_payloadStreamController.isClosed) {
+      _payloadStreamController.add(payload);
+    }
 
     for (final handler in _handlers) {
       if (handler.canHandle(payload)) {

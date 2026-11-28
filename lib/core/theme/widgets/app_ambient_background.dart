@@ -37,36 +37,42 @@ class _AppAmbientBackgroundState extends ConsumerState<AppAmbientBackground>
     super.dispose();
   }
 
+  void _syncAnimation(bool shouldAnimate) {
+    if (shouldAnimate && !_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    } else if (!shouldAnimate && _controller.isAnimating) {
+      _controller.stop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeProvider);
     final isGlass = ref.watch(liquidGlassProvider);
     final palette = ref.watch(colorPaletteProvider);
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     final isOled = themeMode.isOled;
+    final disableAnimations = MediaQuery.disableAnimationsOf(context);
+    final shouldAnimate = isGlass && !disableAnimations;
+    _syncAnimation(shouldAnimate);
 
-    // В светлом режиме сферы используют яркие светящиеся цвета акцента и базы
+    // В светлом режиме используем безопасный акцент, чтобы в монохроме не было невидимого белого свечения
+    final primarySource = isDark ? palette.accentColor : colorScheme.primary;
     final primaryColor = isOled
-        ? palette.accentColor.withValues(alpha: 0.08)
-        : (isDark
-            ? palette.accentColor.withValues(alpha: 0.20)
-            : palette.accentColor.withValues(alpha: 0.22));
+        ? primarySource.withValues(alpha: 0.08)
+        : primarySource.withValues(alpha: isDark ? 0.20 : 0.22);
 
-    final effectiveBrightness = isDark ? Brightness.dark : Brightness.light;
-    final secondarySource = palette.toColorScheme(brightness: effectiveBrightness).secondary;
+    final secondarySource = colorScheme.secondary;
     final secondaryColor = isOled
         ? secondarySource.withValues(alpha: 0.05)
-        : (isDark
-            ? secondarySource.withValues(alpha: 0.14)
-            : secondarySource.withValues(alpha: 0.20));
+        : secondarySource.withValues(alpha: isDark ? 0.14 : 0.20);
 
     // Базовый холст фона
-    final BoxDecoration backgroundDeco = isOled
-        ? const BoxDecoration(color: Color(0xFF000000))
-        : isDark
-            ? BoxDecoration(color: theme.colorScheme.surface)
-            : BoxDecoration(color: theme.colorScheme.surface);
+    final BoxDecoration backgroundDeco = BoxDecoration(
+      color: isOled ? const Color(0xFF000000) : colorScheme.surface,
+    );
 
     return Stack(
       fit: StackFit.expand,

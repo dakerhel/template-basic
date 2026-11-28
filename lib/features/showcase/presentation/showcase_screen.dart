@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/utils/app_haptics.dart';
@@ -20,9 +22,12 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
   final _demoSearchController = TextEditingController();
   final _demoTextController = TextEditingController();
   final _demoPasswordController = TextEditingController(text: 'secret123');
+  Timer? _loadingTimer;
 
   @override
   void dispose() {
+    _loadingTimer?.cancel();
+    _loadingTimer = null;
     _demoSearchController.dispose();
     _demoTextController.dispose();
     _demoPasswordController.dispose();
@@ -30,8 +35,9 @@ class _ShowcaseScreenState extends State<ShowcaseScreen> {
   }
 
   void _triggerLoadingDemo() {
+    _loadingTimer?.cancel();
     setState(() => _isLoadingDemo = true);
-    Future.delayed(const Duration(milliseconds: 1800), () {
+    _loadingTimer = Timer(const Duration(milliseconds: 1800), () {
       if (mounted) {
         setState(() => _isLoadingDemo = false);
         AppToast.success(

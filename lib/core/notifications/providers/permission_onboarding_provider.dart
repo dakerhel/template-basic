@@ -50,6 +50,7 @@ final class PermissionOnboardingNotifier
       final hasSeen = prefs.getBool(_prefKey) ?? false;
       final isEnabled =
           await NotificationPermissions.areNotificationsEnabled();
+      if (!ref.mounted) return;
 
       state = PermissionOnboardingState(
         hasSeenOnboarding: hasSeen,
@@ -57,6 +58,7 @@ final class PermissionOnboardingNotifier
         isLoading: false,
       );
     } catch (_) {
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false);
     }
   }
@@ -66,6 +68,7 @@ final class PermissionOnboardingNotifier
     final prefs = await SharedPreferences.getInstance();
     final hasSeen = prefs.getBool(_prefKey) ?? false;
     final isEnabled = await NotificationPermissions.areNotificationsEnabled();
+    if (!ref.mounted) return false;
     state = state.copyWith(
       hasSeenOnboarding: hasSeen,
       areNotificationsEnabled: isEnabled,
@@ -80,6 +83,7 @@ final class PermissionOnboardingNotifier
       final granted = await NotificationPermissions.requestPermission();
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_prefKey, true);
+      if (!ref.mounted) return granted;
 
       state = state.copyWith(
         hasSeenOnboarding: true,
@@ -88,6 +92,7 @@ final class PermissionOnboardingNotifier
       );
       return granted;
     } catch (_) {
+      if (!ref.mounted) return false;
       state = state.copyWith(isLoading: false);
       return false;
     }
@@ -97,6 +102,7 @@ final class PermissionOnboardingNotifier
   Future<void> dismiss() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_prefKey, true);
+    if (!ref.mounted) return;
     state = state.copyWith(hasSeenOnboarding: true);
   }
 
@@ -105,6 +111,7 @@ final class PermissionOnboardingNotifier
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefKey);
     final isEnabled = await NotificationPermissions.areNotificationsEnabled();
+    if (!ref.mounted) return;
     state = PermissionOnboardingState(
       hasSeenOnboarding: false,
       areNotificationsEnabled: isEnabled,

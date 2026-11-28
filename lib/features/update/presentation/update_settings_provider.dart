@@ -63,15 +63,18 @@ final class UpdateSettingsController extends Notifier<UpdateSettings> {
   static const _intervalKey = 'check_interval_minutes';
   static const _installKey = 'background_install';
   static const _notifyKey = 'notify_updates';
+  bool _hasUserOverride = false;
 
   @override
   UpdateSettings build() {
+    _hasUserOverride = false;
     _restore();
     return const UpdateSettings();
   }
 
   Future<void> _restore() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted || _hasUserOverride) return;
     final restored = UpdateSettings(
       backgroundCheck: prefs.getBool(_checkKey) ?? true,
       intervalMinutes:
@@ -83,28 +86,36 @@ final class UpdateSettingsController extends Notifier<UpdateSettings> {
   }
 
   Future<void> setNotifyUpdates(bool value) async {
+    _hasUserOverride = true;
     state = state.copyWith(notifyUpdates: value);
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     await prefs.setBool(_notifyKey, value);
   }
 
   Future<void> setBackgroundCheck(bool value) async {
+    _hasUserOverride = true;
     state = state.copyWith(backgroundCheck: value);
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     await prefs.setBool(_checkKey, value);
     await UpdateBackgroundScheduler.sync();
   }
 
   Future<void> setIntervalMinutes(int minutes) async {
+    _hasUserOverride = true;
     state = state.copyWith(intervalMinutes: minutes);
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     await prefs.setInt(_intervalKey, minutes);
     await UpdateBackgroundScheduler.sync();
   }
 
   Future<void> setBackgroundInstall(bool value) async {
+    _hasUserOverride = true;
     state = state.copyWith(backgroundInstall: value);
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     await prefs.setBool(_installKey, value);
   }
 }

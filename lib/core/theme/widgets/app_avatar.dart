@@ -112,7 +112,7 @@ class AppAvatar extends StatelessWidget {
                   color: status!.color,
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: theme.scaffoldBackgroundColor,
+                    color: colorScheme.surface,
                     width: 2,
                   ),
                   boxShadow: [
@@ -142,8 +142,9 @@ class AppAvatar extends StatelessWidget {
   Widget _buildFallback(ColorScheme colorScheme) {
     if (initials != null && initials!.isNotEmpty) {
       final cleanInitials = initials!.trim().toUpperCase();
-      final text = cleanInitials.length > 2
-          ? cleanInitials.substring(0, 2)
+      final runes = cleanInitials.runes;
+      final text = runes.length > 2
+          ? String.fromCharCodes(runes.take(2))
           : cleanInitials;
 
       return Container(

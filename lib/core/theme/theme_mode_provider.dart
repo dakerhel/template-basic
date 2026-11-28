@@ -79,24 +79,29 @@ final themeModeProvider = NotifierProvider<ThemeModeController, AppThemeMode>(
 
 final class ThemeModeController extends Notifier<AppThemeMode> {
   static const _prefsKey = 'app_theme_mode_v2';
+  bool _hasUserOverride = false;
 
   @override
   AppThemeMode build() {
+    _hasUserOverride = false;
     _restore();
     return AppThemeMode.system;
   }
 
   Future<void> _restore() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted || _hasUserOverride) return;
     final saved = prefs.getString(_prefsKey);
     final mode = AppThemeMode.fromId(saved);
     if (mode != state) state = mode;
   }
 
   Future<void> setThemeMode(AppThemeMode mode) async {
+    _hasUserOverride = true;
     if (state == mode) return;
     state = mode;
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     await prefs.setString(_prefsKey, mode.id);
   }
 }

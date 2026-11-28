@@ -31,15 +31,18 @@ final fontProvider = NotifierProvider<FontController, AppFontSettings>(
 final class FontController extends Notifier<AppFontSettings> {
   static const _scaleKey = 'font_scale_index';
   static const _familyKey = 'font_family';
+  bool _hasUserOverride = false;
 
   @override
   AppFontSettings build() {
+    _hasUserOverride = false;
     _restore();
     return const AppFontSettings();
   }
 
   Future<void> _restore() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted || _hasUserOverride) return;
     final scaleIndex = prefs.getInt(_scaleKey) ?? 3;
     final familyName = prefs.getString(_familyKey);
     final family = switch (familyName) {
@@ -58,17 +61,21 @@ final class FontController extends Notifier<AppFontSettings> {
   }
 
   Future<void> setScaleIndex(int index) async {
+    _hasUserOverride = true;
     state = AppFontSettings(
       scaleIndex: index.clamp(1, 5),
       family: state.family,
     );
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     await prefs.setInt(_scaleKey, state.scaleIndex);
   }
 
   Future<void> setFamily(FontFamily family) async {
+    _hasUserOverride = true;
     state = AppFontSettings(scaleIndex: state.scaleIndex, family: family);
     final prefs = await SharedPreferences.getInstance();
+    if (!ref.mounted) return;
     await prefs.setString(_familyKey, family.name);
   }
 }

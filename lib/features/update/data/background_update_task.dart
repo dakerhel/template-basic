@@ -56,18 +56,17 @@ class UpdateBackgroundScheduler {
 Future<void> runBackgroundUpdateCheck() async {
   final prefs = await SharedPreferences.getInstance();
   if (!(prefs.getBool('background_check') ?? true)) return;
-  final repo = UpdateRepositoryImpl(
-    Dio(
-      BaseOptions(
-        // Явные таймауты чтобы фоновая задача не зависала при недоступном сервере
-        connectTimeout: const Duration(seconds: 30),
-        sendTimeout: const Duration(seconds: 30),
-        receiveTimeout: const Duration(minutes: 5),
-        followRedirects: true,
-        maxRedirects: 5,
-      ),
+  final dio = Dio(
+    BaseOptions(
+      // Явные таймауты чтобы фоновая задача не зависала при недоступном сервере
+      connectTimeout: const Duration(seconds: 30),
+      sendTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(minutes: 5),
+      followRedirects: true,
+      maxRedirects: 5,
     ),
   );
+  final repo = UpdateRepositoryImpl(dio);
   try {
     await repo.cleanupOldDownloads();
     final update = await repo.checkForUpdate();
@@ -83,7 +82,9 @@ Future<void> runBackgroundUpdateCheck() async {
       final path = await repo.downloadUpdate(update);
       await repo.installUpdate(update, path);
     }
-  } on Exception {
+  } on Object {
     return;
+  } finally {
+    dio.close();
   }
 }

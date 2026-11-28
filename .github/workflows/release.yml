@@ -36,6 +36,12 @@ jobs:
       - name: 📦 Install dependencies
         run: flutter pub get
 
+      - name: 🔍 Analyze
+        run: flutter analyze
+
+      - name: 🧪 Run tests
+        run: flutter test
+
       - name: 🔑 Setup signing keystore
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
@@ -88,12 +94,14 @@ jobs:
 
       - name: 🔄 Commit updated manifest.json to main
         run: |
+          cp updates/manifest.json /tmp/manifest.json
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch origin main:main || true
-          git checkout main || true
+          git fetch origin main
+          git checkout -B main origin/main
+          cp /tmp/manifest.json updates/manifest.json
           git add updates/manifest.json
           if ! git diff --staged --quiet; then
             git commit -m "chore: update manifest for ${{ steps.version.outputs.tag }} [skip ci]"
-            git push origin main || echo "Could not push manifest to main"
+            git push origin main
           fi

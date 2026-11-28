@@ -230,12 +230,12 @@ class SystemDiagnosticsSheet extends ConsumerWidget {
                     network: networkAsync.value,
                   );
                   Clipboard.setData(ClipboardData(text: report));
-                  Navigator.of(context).pop();
                   AppToast.success(
                     context,
                     l10n.diagnosticsCopied,
                     title: l10n.diagnosticsTitle,
                   );
+                  Navigator.of(context).pop();
                 },
               ),
             ],

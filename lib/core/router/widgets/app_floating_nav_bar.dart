@@ -58,31 +58,35 @@ class AppFloatingNavBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
         child: Align(
           alignment: Alignment.bottomCenter,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(36),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-                decoration: BoxDecoration(
-                  color: backgroundColor,
-                  borderRadius: BorderRadius.circular(36),
-                  border: Border.all(color: borderColor, width: 1.2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
-                      blurRadius: 28,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: colorScheme.primary.withValues(
-                        alpha: isDark ? 0.12 : 0.05,
-                      ),
-                      blurRadius: 18,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(36),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
+                  blurRadius: 28,
+                  offset: const Offset(0, 8),
                 ),
+                BoxShadow(
+                  color: colorScheme.primary.withValues(
+                    alpha: isDark ? 0.12 : 0.05,
+                  ),
+                  blurRadius: 18,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(36),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: BorderRadius.circular(36),
+                    border: Border.all(color: borderColor, width: 1.2),
+                  ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: List.generate(items.length, (index) {
@@ -104,6 +108,7 @@ class AppFloatingNavBar extends StatelessWidget {
                 ),
               ),
             ),
+          ),
           ),
         ),
       ),
@@ -177,9 +182,9 @@ class _PillTabItem extends StatelessWidget {
                   ),
                 ),
                 if (item.hasBadge && !isSelected)
-                  Positioned(
+                  PositionedDirectional(
                     top: -2,
-                    right: -3,
+                    end: -3,
                     child: Container(
                       width: 7,
                       height: 7,
@@ -201,10 +206,10 @@ class _PillTabItem extends StatelessWidget {
               child: AnimatedSize(
                 duration: const Duration(milliseconds: 260),
                 curve: Curves.easeOutCubic,
-                alignment: Alignment.centerLeft,
+                alignment: AlignmentDirectional.centerStart,
                 child: isSelected
                     ? Padding(
-                        padding: const EdgeInsets.only(left: 8),
+                        padding: const EdgeInsetsDirectional.only(start: 8),
                         child: Text(
                           item.label,
                           style: TextStyle(

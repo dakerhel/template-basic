@@ -67,7 +67,6 @@ class _AppScaffoldShellState extends ConsumerState<AppScaffoldShell> {
     if (index == widget.navigationShell.currentIndex) {
       widget.navigationShell.goBranch(index, initialLocation: true);
     } else {
-      AppHaptics.selection();
       if (_pageController.hasClients) {
         _isAnimatingPage = true;
         _pageController
@@ -125,6 +124,7 @@ class _AppScaffoldShellState extends ConsumerState<AppScaffoldShell> {
           parent: AlwaysScrollableScrollPhysics(),
         ),
         onPageChanged: (index) {
+          if (_isAnimatingPage) return;
           if (index != widget.navigationShell.currentIndex) {
             AppHaptics.selection();
             widget.navigationShell.goBranch(index);

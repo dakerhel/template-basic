@@ -96,9 +96,7 @@ class AppButton extends StatelessWidget {
             : colorScheme.onSurface.withValues(alpha: 0.38);
         border = Border.all(
           color: isEnabled
-              ? (isDark
-                  ? colorScheme.primary.withValues(alpha: 0.45)
-                  : colorScheme.primary.withValues(alpha: 0.45))
+              ? colorScheme.primary.withValues(alpha: 0.45)
               : colorScheme.outline.withValues(alpha: 0.20),
           width: 1.2,
         );

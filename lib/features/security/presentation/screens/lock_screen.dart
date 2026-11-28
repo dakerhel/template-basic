@@ -100,6 +100,7 @@ class _LockScreenState extends ConsumerState<LockScreen>
     if (!isValid) {
       HapticFeedback.vibrate();
       await _shakeController.forward(from: 0.0);
+      if (!mounted) return;
       setState(() {
         _enteredPin = '';
         _isVerifying = false;

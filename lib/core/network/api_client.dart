@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final apiClientProvider = Provider<Dio>((ref) {
-  return Dio(
+  final dio = Dio(
     BaseOptions(
       connectTimeout: const Duration(seconds: 30),
       sendTimeout: const Duration(seconds: 30),
@@ -11,4 +11,6 @@ final apiClientProvider = Provider<Dio>((ref) {
       followRedirects: true,
     ),
   );
+  ref.onDispose(dio.close);
+  return dio;
 });

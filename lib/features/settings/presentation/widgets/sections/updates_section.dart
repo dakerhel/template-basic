@@ -41,7 +41,8 @@ class UpdatesSection extends ConsumerWidget {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.refresh_rounded),
-              onTap: updateState is UpdateChecking
+              onTap: updateState is UpdateChecking ||
+                      updateState is UpdateDownloading
                   ? null
                   : () => ref
                         .read(updateControllerProvider.notifier)
@@ -82,7 +83,9 @@ class UpdatesSection extends ConsumerWidget {
         if (updateState is UpdateDownloading)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: LinearProgressIndicator(value: updateState.progress),
+            child: LinearProgressIndicator(
+              value: updateState.progress > 0 ? updateState.progress : null,
+            ),
           ),
         SettingsToggleCard(
           title: l10n.backgroundCheckTitle,

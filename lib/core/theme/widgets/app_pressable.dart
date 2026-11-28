@@ -49,8 +49,8 @@ enum HapticFeedbackType {
 class _AppPressableState extends State<AppPressable>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _scaleAnimation;
-  late final Animation<double> _opacityAnimation;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _opacityAnimation;
 
   @override
   void initState() {
@@ -60,39 +60,39 @@ class _AppPressableState extends State<AppPressable>
       duration: widget.duration,
       reverseDuration: widget.reverseDuration,
     );
+    _initAnimations();
+  }
 
+  void _initAnimations() {
+    final curved = CurvedAnimation(
+      parent: _controller,
+      curve: widget.curve,
+      reverseCurve: widget.reverseCurve,
+    );
     _scaleAnimation = Tween<double>(
       begin: 1.0,
       end: widget.pressedScale,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: widget.curve,
-        reverseCurve: widget.reverseCurve,
-      ),
-    );
+    ).animate(curved);
 
     _opacityAnimation = Tween<double>(
       begin: 1.0,
       end: widget.pressedOpacity,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: widget.curve,
-        reverseCurve: widget.reverseCurve,
-      ),
-    );
+    ).animate(curved);
   }
 
   @override
   void didUpdateWidget(covariant AppPressable oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.pressedScale != widget.pressedScale ||
-        oldWidget.pressedOpacity != widget.pressedOpacity ||
-        oldWidget.duration != widget.duration ||
+    if (oldWidget.duration != widget.duration ||
         oldWidget.reverseDuration != widget.reverseDuration) {
       _controller.duration = widget.duration;
       _controller.reverseDuration = widget.reverseDuration;
+    }
+    if (oldWidget.pressedScale != widget.pressedScale ||
+        oldWidget.pressedOpacity != widget.pressedOpacity ||
+        oldWidget.curve != widget.curve ||
+        oldWidget.reverseCurve != widget.reverseCurve) {
+      _initAnimations();
     }
   }
 

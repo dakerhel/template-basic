@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../models/notification_channel.dart';
@@ -68,7 +69,9 @@ final class NotificationService {
       final payloadStr = launchDetails?.notificationResponse?.payload;
       final payload = NotificationPayload.fromJsonString(payloadStr);
       if (payload != null) {
-        Future.microtask(() => NotificationRouter.instance.dispatch(payload));
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => NotificationRouter.instance.dispatch(payload),
+        );
       }
     }
 

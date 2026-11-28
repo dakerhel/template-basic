@@ -30,6 +30,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     super.initState();
     _loadProfileData();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       ref.invalidate(networkStatusProvider);
     });
   }
@@ -100,53 +101,56 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        child: AppGlassCard(
-          borderRadius: 12,
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2),
+      builder: (context) => SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          child: AppGlassCard(
+            borderRadius: 12,
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Icon(
-                Icons.cloud_sync_outlined,
-                size: 48,
-                color: colorScheme.primary,
-              ),
-              const SizedBox(height: 14),
-              Text(
-                'Подключение $provider',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                const SizedBox(height: 20),
+                Icon(
+                  Icons.cloud_sync_outlined,
+                  size: 48,
+                  color: colorScheme.primary,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Модуль облачной авторизации через $provider подготовлен к интеграции с вашим бэкендом (Supabase / REST API / OAuth 2.0).',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                const SizedBox(height: 14),
+                Text(
+                  'Подключение $provider',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 44),
-                  shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
+                const SizedBox(height: 8),
+                Text(
+                  'Модуль облачной авторизации через $provider подготовлен к интеграции с вашим бэкендом (Supabase / REST API / OAuth 2.0).',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
-                child: const Text('Понятно'),
-              ),
-            ],
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 44),
+                    shape: RoundedRectangleBorder(borderRadius: AppRadius.button),
+                  ),
+                  child: const Text('Понятно'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -168,6 +172,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Очистить'),
@@ -199,6 +204,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final displayName = _userName.isEmpty ? l10n.profileGuestName : _userName;
     final networkAsync = ref.watch(networkStatusProvider);
     final isOnline = networkAsync.value?.isOnline ?? false;
+    final onlineColor = theme.brightness == Brightness.dark
+        ? const Color(0xFF34D399)
+        : const Color(0xFF047857);
 
     return Scaffold(
       appBar: AppBar(
@@ -480,12 +488,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: isOnline
-                            ? Colors.green.withValues(alpha: 0.15)
+                            ? onlineColor.withValues(alpha: 0.15)
                             : colorScheme.error.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: isOnline
-                              ? Colors.green.withValues(alpha: 0.3)
+                              ? onlineColor.withValues(alpha: 0.3)
                               : colorScheme.error.withValues(alpha: 0.3),
                           width: 1,
                         ),
@@ -498,7 +506,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             height: 6,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isOnline ? Colors.green : colorScheme.error,
+                              color: isOnline ? onlineColor : colorScheme.error,
                             ),
                           ),
                           const SizedBox(width: 4),
@@ -507,7 +515,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
-                              color: isOnline ? Colors.green : colorScheme.error,
+                              color: isOnline ? onlineColor : colorScheme.error,
                             ),
                           ),
                         ],
